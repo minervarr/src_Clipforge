@@ -1,0 +1,12 @@
+{ "schema_version": 1,
+  "id": "clock-es24",
+  "name": "Clock ES 24h",
+  "version": 1,
+  "language": "es",
+  "locale": null,
+  "description": "Spanish 24-hour talking clock: \"Son las [HORA] horas y [MINUTOS] minutos\", on :00 :15 :30 :45.",
+  "defaults": { "validation_profile": "voice", "engine": "builtin",
+                "naming_pattern": "{prod}_{performer}_{category}_{id}__take{take}" },
+  "performer_placeholders": [ { "key": "lead", "role": "speaker", "required": true } ],
+  "requires": { "validation_profiles": ["voice"], "engines": ["builtin"] }
+}

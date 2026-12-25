@@ -1,0 +1,13 @@
+{ "schema_version": 1,
+  "id": "singer-demo",
+  "name": "Album, track 3 demo",
+  "version": 1,
+  "language": "es",
+  "locale": null,
+  "description": "A sung demo: a free list of phrases and notes, no assembly. Stereo, 96 kHz, loudness target, external engine.",
+  "defaults": { "validation_profile": "music", "engine": "external", "fallback_engine": "builtin",
+                "naming_pattern": "{prod}_{performer}_{category}_{id}__take{take}" },
+  "performer_placeholders": [ { "key": "singer", "role": "singer", "voice_type": "mezzo", "required": true } ],
+  "requires": { "validation_profiles": ["music"], "engines": ["external"] },
+  "credits": { "composer": "", "lyricist": "", "source_work": "Track 3", "license": "" }
+}

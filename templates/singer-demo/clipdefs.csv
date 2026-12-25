@@ -1,0 +1,9 @@
+id,category,prompt,phonetic_hint,min_dur_ms,max_dur_ms,alias_of,performer,author,composer,lyricist,translator,source_work,license,notes
+pitch_a3,note,Sustain A3,,3000,8000,,singer,,,,,Track 3,,reference pitch
+intro_hum,phrase,Hum the opening line,,5000,20000,,singer,,,,,Track 3,,
+verse1_line1,phrase,Verse 1 line 1,,3000,15000,,singer,,,,,Track 3,,
+verse1_line2,phrase,Verse 1 line 2,,3000,15000,,singer,,,,,Track 3,,
+chorus_line1,phrase,Chorus line 1,,3000,15000,,singer,,,,,Track 3,,
+chorus_line2,phrase,Chorus line 2,,3000,15000,,singer,,,,,Track 3,,
+bridge,sentence,Bridge,,8000,40000,,singer,,,,,Track 3,,
+outro_sustain,note,Closing sustained note,,4000,20000,,singer,,,,,Track 3,,let it ring out

@@ -1,0 +1,24 @@
+{ "schema_version": 1,
+  "kind": "template",
+  "required": ["son_las","cero","una","dos","tres","cuatro","cinco","seis","siete","ocho","nueve","diez","once","doce","trece","catorce","quince","dieciseis","diecisiete","dieciocho","diecinueve","veinte","veintiuna","veintidos","veintitres","horas","y","minutos","treinta","cuarenta"],
+  "optional": ["cero_minutos","quince_minutos","treinta_minutos","cuarenta_y_cinco_minutos"],
+  "templates": [
+    { "id": "time",
+      "pattern": ["son_las", "{HORA}", "horas", "y", "{MINUTOS}"],
+      "slots": { "HORA": {"from": "hour_words"}, "MINUTOS": {"from": "minute_phrase"} } }
+  ],
+  "tables": {
+    "hour_words": { "00": ["cero"],"01": ["una"],"02": ["dos"],"03": ["tres"],"04": ["cuatro"],"05": ["cinco"],"06": ["seis"],"07": ["siete"],"08": ["ocho"],"09": ["nueve"],"10": ["diez"],"11": ["once"],"12": ["doce"],"13": ["trece"],"14": ["catorce"],"15": ["quince"],"16": ["dieciseis"],"17": ["diecisiete"],"18": ["dieciocho"],"19": ["diecinueve"],"20": ["veinte"],"21": ["veintiuna"],"22": ["veintidos"],"23": ["veintitres"] },
+    "minute_phrase": {
+      "00": ["cero", "minutos"],
+      "15": ["quince", "minutos"],
+      "30": ["treinta", "minutos"],
+      "45": ["cuarenta", "y", "cinco", "minutos"] }
+  },
+  "alternates": {
+    "minute_phrase.00": ["cero_minutos"],
+    "minute_phrase.15": ["quince_minutos"],
+    "minute_phrase.30": ["treinta_minutos"],
+    "minute_phrase.45": ["cuarenta_y_cinco_minutos"] },
+  "forbidden": ["es_la","mediodia","medianoche","en_punto","y_cuarto","y_media","menos_cuarto"]
+}

@@ -1,0 +1,2 @@
+{ "schema_version": 1, "kind": "list",
+  "required": ["pitch_a3", "intro_hum", "verse1_line1", "verse1_line2", "chorus_line1", "chorus_line2", "bridge", "outro_sustain"] }

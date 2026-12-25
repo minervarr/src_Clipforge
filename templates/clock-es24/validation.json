@@ -1,0 +1,10 @@
+{ "schema_version": 1, "id": "voice", "name": "Voice, 24-bit mono",
+  "format": { "bit_depth": [24], "channels": { "min": 1, "max": 1 },
+              "sample_rate": { "accept": [48000, 96000], "prefer": 48000 } },
+  "levels": { "true_peak_warn_db": -3, "true_peak_flag_db": -1, "too_quiet_peak_db": -20 },
+  "loudness": null,
+  "noise": { "rule": "relative_to_production", "margin_db": 6 },
+  "silence": { "lead_warn_ms": 400, "trail_warn_ms": 600, "offer_trim": true },
+  "duration": "from_clipdef",
+  "loss": { "max_lost_bytes": 0, "max_bad_packets": 0 },
+  "alignment": null }

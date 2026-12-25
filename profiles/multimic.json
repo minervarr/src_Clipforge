@@ -1,0 +1,10 @@
+{ "schema_version": 1, "id": "multimic", "name": "Multi-microphone, several interfaces",
+  "format": { "bit_depth": [24, 32], "channels": { "min": 1, "max": 64 },
+              "sample_rate": { "accept": [48000, 96000, 192000], "prefer": 96000 } },
+  "levels": { "true_peak_warn_db": -3, "true_peak_flag_db": -1, "too_quiet_peak_db": -24 },
+  "loudness": null,
+  "noise": { "rule": "relative_to_production", "margin_db": 6 },
+  "silence": { "lead_warn_ms": 1000, "trail_warn_ms": 1500, "offer_trim": true },
+  "duration": null,
+  "loss": { "max_lost_bytes": 0, "max_bad_packets": 0 },
+  "alignment": { "max_residual_samples": 1, "max_drift_ppm_warn": 50 } }
