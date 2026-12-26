@@ -83,19 +83,7 @@ target_include_directories(cf_core PUBLIC core store)
 target_link_libraries(cf_core PUBLIC cf_flac PkgConfig::SOXR PkgConfig::SQLITE PkgConfig::LIBZIP
     nlohmann_json::nlohmann_json Threads::Threads)
 
-add_executable(cf_analyze tools/cf_analyze.cc)
-target_link_libraries(cf_analyze PRIVATE cf_core)
-
-add_executable(clipforge_stub_engine tools/stub_engine.cc)
-target_link_libraries(clipforge_stub_engine PRIVATE cf_engine)
-set_target_properties(clipforge_stub_engine PROPERTIES OUTPUT_NAME clipforge-stub-engine)
-
-add_executable(clipforge tools/clipforge_cli.cc)
-target_link_libraries(clipforge PRIVATE cf_engine)
-if(NOT CF_INSTALL_DATA_DIR)
-    set(CF_INSTALL_DATA_DIR ${CMAKE_CURRENT_SOURCE_DIR})
-endif()
-target_compile_definitions(clipforge PRIVATE CF_DATA_DIR="${CF_INSTALL_DATA_DIR}")
+# The command line, the stub engine and the analyzer tool live in the sibling repository test-clipforge.
 
 # ---------- the application model (no Vulkan; the GUI is a thin view over it) ----------
 add_library(cf_app STATIC gui/app_model.cc)
@@ -140,4 +128,4 @@ if(CLIPFORGE_BUILD_GUI AND CF_HAVE_RECORDER AND EXISTS ${VK_CANVAS_DIR}/app_shel
 endif()
 
 # ---------- install: data (profiles, templates) beside the binaries; CLIPFORGE_DATA / CF_DATA_DIR points at it ----------
-install(TARGETS clipforge clipforge_stub_engine cf_analyze RUNTIME DESTINATION bin)   # data (profiles/templates) is found through CF_DATA_DIR / $CLIPFORGE_DATA
+install(TARGETS cf_core cf_engine ARCHIVE DESTINATION lib)   # the command line and tools install from test-clipforge
