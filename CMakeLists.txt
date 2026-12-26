@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.22)
 project(clipforge LANGUAGES C CXX)
 
-# ---- Shared first-party libraries: git submodules under third_party/ (src_VkCanvasLbLaw, src_VulkanFontEngine).
+# ---- Shared first-party libraries: git submodules under third_party/ (src_VkCanvasLbLaw, which itself bundles src_VulkanFontEngine).
 # Without submodules (not initialised) the siblings ../src_VkCanvasLbLaw etc. are used. Override with -D...=path.
 function(cf_default_dir var sub sibling)
     if(EXISTS "${CMAKE_CURRENT_LIST_DIR}/third_party/${sub}/CMakeLists.txt")
@@ -12,10 +12,15 @@ function(cf_default_dir var sub sibling)
     endif()
 endfunction()
 cf_default_dir(_cf_vkc  src_VkCanvasLbLaw   src_VkCanvasLbLaw)
-cf_default_dir(_cf_font src_VulkanFontEngine src_VulkanFontEngine)
+# The font engine is bundled by the canvas (third_party/src_VkCanvasLbLaw/src_VulkanFontEngine): one copy, no duplicate submodule.
+if(EXISTS "${_cf_vkc}/src_VulkanFontEngine/CMakeLists.txt")
+    set(_cf_font "${_cf_vkc}/src_VulkanFontEngine")
+else()
+    get_filename_component(_cf_font "${CMAKE_CURRENT_LIST_DIR}/../src_VulkanFontEngine" ABSOLUTE)
+endif()
 cf_default_dir(_cf_vkcomp src_VkCompute      src_VkCompute)
 set(VK_CANVAS_DIR   "${_cf_vkc}"    CACHE PATH "src_VkCanvasLbLaw checkout (submodule third_party/src_VkCanvasLbLaw)")
-set(FONT_ENGINE_DIR "${_cf_font}"   CACHE PATH "src_VulkanFontEngine checkout (submodule third_party/src_VulkanFontEngine)")
+set(FONT_ENGINE_DIR "${_cf_font}"   CACHE PATH "src_VulkanFontEngine checkout (bundled by the canvas submodule)")
 set(VKC_DIR         "${_cf_vkcomp}" CACHE PATH "src_VkCompute checkout (optional, not used by Clipforge itself)")
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -90,22 +95,29 @@ add_library(cf_app STATIC gui/app_model.cc)
 target_include_directories(cf_app PUBLIC gui)
 target_link_libraries(cf_app PUBLIC cf_engine)
 
+# Linux (Wayland) glue of the canvas engine: copy of test_VkCanvasLbLaw/glue/linux (recipe in doc_VkCanvasLbLaw). A future
+# src_linux_Clipforge keeps its own copy and sets CF_LINUX_GLUE_DIR; until then the working copy is used.
+get_filename_component(_cf_glue "${CMAKE_CURRENT_LIST_DIR}/../test_VkCanvasLbLaw/glue/linux" ABSOLUTE)
+set(CF_LINUX_GLUE_DIR "${_cf_glue}" CACHE PATH "Wayland glue of the canvas engine (glue/linux)")
+
 # ---------- the GUI: Vulkan + Wayland through the framework audio_recorder carries ----------
 option(CLIPFORGE_BUILD_GUI "Build the Vulkan GUI" ON)
 if(CLIPFORGE_BUILD_GUI AND CF_HAVE_RECORDER AND EXISTS ${VK_CANVAS_DIR}/app_shell/CMakeLists.txt
-   AND EXISTS ${FONT_ENGINE_DIR}/core/CMakeLists.txt)
+   AND EXISTS ${FONT_ENGINE_DIR}/CMakeLists.txt AND EXISTS ${CF_LINUX_GLUE_DIR}/CMakeLists.txt)
     # app_shell is part of the canvas repo (src_VkCanvasLbLaw/app_shell); both it and the font engine are the SHARED
     # checkouts next to the apps (VK_CANVAS_DIR / FONT_ENGINE_DIR, defined at the top of this file).
     set(APP_SHELL_DIR ${VK_CANVAS_DIR}/app_shell)
-    add_subdirectory(${VK_CANVAS_DIR}/core vk_canvas_build)
-    add_subdirectory(${VK_CANVAS_DIR}/platform/linux vk_canvas_linux_build)
+    set(VCE_WITH_TEXT ON CACHE BOOL "" FORCE)
+    add_subdirectory(${VK_CANVAS_DIR} vk_canvas_build)
     set(APP_SHELL_APP_NAME     "clipforge"  CACHE STRING "" FORCE)
     set(APP_SHELL_WIN_CLASS    "ClipforgeMain" CACHE STRING "" FORCE)
     set(APP_SHELL_WINDOW_TITLE "Clipforge"  CACHE STRING "" FORCE)
     set(APP_SHELL_APP_ID       "clipforge"  CACHE STRING "" FORCE)
     add_subdirectory(${APP_SHELL_DIR} app_shell_build)
+    # Wayland glue (window, input, app_shell host) is not in the canvas repo any more: working copy in CF_LINUX_GLUE_DIR.
+    add_subdirectory(${CF_LINUX_GLUE_DIR} vk_canvas_linux_build)
 
-    include(${CLIPFORGE_RECORDER_DIR}/cmake/RecorderSlangc.cmake)
+    include(${RECORDER_SLANGC_CMAKE})
     recorder_resolve_slangc()
     include(${VK_CANVAS_DIR}/cmake/VceShaders.cmake)
     set(SHADER_DIR ${CMAKE_CURRENT_BINARY_DIR}/assets/shaders)
@@ -114,17 +126,17 @@ if(CLIPFORGE_BUILD_GUI AND CF_HAVE_RECORDER AND EXISTS ${VK_CANVAS_DIR}/app_shel
     vce_compile_slang_stage(cf_shaders_compute ${SHADER_DIR} ${VK_CANVAS_DIR}/shaders_src compute tiling coverage)
     vce_compile_slang(cf_shaders_canvas ${SHADER_DIR} ${VK_CANVAS_DIR}/shaders_src composite_vert composite_frag overlay_vert overlay_frag image_vert image_frag shape_vert shape_frag)
     file(MAKE_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/generated)
-    configure_file(${CLIPFORGE_RECORDER_DIR}/platform/android/ui_min_text_size.gen.h ${CMAKE_CURRENT_BINARY_DIR}/generated/ui_min_text_size.gen.h COPYONLY)
+    configure_file(${RECORDER_MIN_TEXT_SIZE_HEADER} ${CMAKE_CURRENT_BINARY_DIR}/generated/ui_min_text_size.gen.h COPYONLY)
 
-    add_executable(clipforge_gui gui/clipforge_view.cc gui/main.cc ${VK_CANVAS_DIR}/platform/linux/wayland_platform.cc)
+    add_executable(clipforge_gui gui/clipforge_view.cc gui/main.cc)
     set_target_properties(clipforge_gui PROPERTIES OUTPUT_NAME clipforge-gui)
-    target_include_directories(clipforge_gui PRIVATE gui ${CMAKE_CURRENT_BINARY_DIR}/generated ${VK_CANVAS_DIR}/platform/linux)
+    target_include_directories(clipforge_gui PRIVATE gui ${CMAKE_CURRENT_BINARY_DIR}/generated)
     target_compile_definitions(clipforge_gui PRIVATE CF_DATA_DIR="${CF_INSTALL_DATA_DIR}")
     target_link_libraries(clipforge_gui PRIVATE cf_app app_shell app_shell_wayland vk_canvas_engine vk_canvas_text vk_canvas_wayland Threads::Threads)
     add_dependencies(clipforge_gui cf_shaders_font cf_shaders_compute cf_shaders_canvas)
     add_custom_command(TARGET clipforge_gui POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E make_directory $<TARGET_FILE_DIR:clipforge_gui>/assets/fonts
-        COMMAND ${CMAKE_COMMAND} -E copy_if_different ${CLIPFORGE_RECORDER_DIR}/app/src/main/res/font/cmu_serif_roman.ttf $<TARGET_FILE_DIR:clipforge_gui>/assets/fonts/cmu.ttf)
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different ${RECORDER_FONT_FILE} $<TARGET_FILE_DIR:clipforge_gui>/assets/fonts/cmu.ttf)
 endif()
 
 # ---------- install: data (profiles, templates) beside the binaries; CLIPFORGE_DATA / CF_DATA_DIR points at it ----------
