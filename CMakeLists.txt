@@ -1,8 +1,8 @@
 cmake_minimum_required(VERSION 3.22)
 project(clipforge LANGUAGES C CXX)
 
-# ---- Shared first-party libraries: git submodules under third_party/ (src-vulkan-canvas-engine, src-vulkan-font-engine).
-# Without submodules (not initialised) the siblings ../src-vulkan-canvas-engine etc. are used. Override with -D...=path.
+# ---- Shared first-party libraries: git submodules under third_party/ (src_VkCanvasLbLaw, src_VulkanFontEngine).
+# Without submodules (not initialised) the siblings ../src_VkCanvasLbLaw etc. are used. Override with -D...=path.
 function(cf_default_dir var sub sibling)
     if(EXISTS "${CMAKE_CURRENT_LIST_DIR}/third_party/${sub}/CMakeLists.txt")
         set(${var} "${CMAKE_CURRENT_LIST_DIR}/third_party/${sub}" PARENT_SCOPE)
@@ -11,12 +11,12 @@ function(cf_default_dir var sub sibling)
         set(${var} "${_d}" PARENT_SCOPE)
     endif()
 endfunction()
-cf_default_dir(_cf_vkc  src-vulkan-canvas-engine   src-vulkan-canvas-engine)
-cf_default_dir(_cf_font src-vulkan-font-engine src-vulkan-font-engine)
-cf_default_dir(_cf_vkcomp src-vulkan-compute-engine      src-vulkan-compute-engine)
-set(VK_CANVAS_DIR   "${_cf_vkc}"    CACHE PATH "src-vulkan-canvas-engine checkout (submodule third_party/src-vulkan-canvas-engine)")
-set(FONT_ENGINE_DIR "${_cf_font}"   CACHE PATH "src-vulkan-font-engine checkout (submodule third_party/src-vulkan-font-engine)")
-set(VKC_DIR         "${_cf_vkcomp}" CACHE PATH "src-vulkan-compute-engine checkout (optional, not used by Clipforge itself)")
+cf_default_dir(_cf_vkc  src_VkCanvasLbLaw   src_VkCanvasLbLaw)
+cf_default_dir(_cf_font src_VulkanFontEngine src_VulkanFontEngine)
+cf_default_dir(_cf_vkcomp src_VkCompute      src_VkCompute)
+set(VK_CANVAS_DIR   "${_cf_vkc}"    CACHE PATH "src_VkCanvasLbLaw checkout (submodule third_party/src_VkCanvasLbLaw)")
+set(FONT_ENGINE_DIR "${_cf_font}"   CACHE PATH "src_VulkanFontEngine checkout (submodule third_party/src_VulkanFontEngine)")
+set(VKC_DIR         "${_cf_vkcomp}" CACHE PATH "src_VkCompute checkout (optional, not used by Clipforge itself)")
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 if(NOT CMAKE_BUILD_TYPE)
@@ -33,13 +33,13 @@ find_package(nlohmann_json REQUIRED)
 find_package(Threads REQUIRED)
 
 # ---------- audio_recorder: the built-in engine's capture library ----------
-# NOT a submodule (src-audio-recorder already embeds audioengine; nesting it here would put an engine inside an engine).
-# Found as the sibling checkout ../src-audio-recorder (clone it with --recurse-submodules). Without it the build
+# NOT a submodule (src_AudioRecorder already embeds audioengine; nesting it here would put an engine inside an engine).
+# Found as the sibling checkout ../src_AudioRecorder (clone it with --recurse-submodules). Without it the build
 # still works: only the built-in engine is missing, and the CLI says so.
 set(CF_INSTALL_DATA_DIR "" CACHE PATH "Where installed profiles/templates live (compiled into the binaries); empty = source tree")
-set(CLIPFORGE_RECORDER_DIR "" CACHE PATH "audio_recorder checkout (default: sibling ../src-audio-recorder, cloned with --recurse-submodules)")
+set(CLIPFORGE_RECORDER_DIR "" CACHE PATH "audio_recorder checkout (default: sibling ../src_AudioRecorder, cloned with --recurse-submodules)")
 if(NOT CLIPFORGE_RECORDER_DIR)
-    foreach(cand ${CMAKE_CURRENT_SOURCE_DIR}/../src-audio-recorder)
+    foreach(cand ${CMAKE_CURRENT_SOURCE_DIR}/../src_AudioRecorder)
         if(EXISTS ${cand}/CMakeLists.txt AND NOT CLIPFORGE_RECORDER_DIR)
             set(CLIPFORGE_RECORDER_DIR ${cand})
         endif()
@@ -83,7 +83,7 @@ target_include_directories(cf_core PUBLIC core store)
 target_link_libraries(cf_core PUBLIC cf_flac PkgConfig::SOXR PkgConfig::SQLITE PkgConfig::LIBZIP
     nlohmann_json::nlohmann_json Threads::Threads)
 
-# The command line, the stub engine and the analyzer tool live in the sibling repository test-clipforge.
+# The command line, the stub engine and the analyzer tool live in the sibling repository test_Clipforge.
 
 # ---------- the application model (no Vulkan; the GUI is a thin view over it) ----------
 add_library(cf_app STATIC gui/app_model.cc)
@@ -94,7 +94,7 @@ target_link_libraries(cf_app PUBLIC cf_engine)
 option(CLIPFORGE_BUILD_GUI "Build the Vulkan GUI" ON)
 if(CLIPFORGE_BUILD_GUI AND CF_HAVE_RECORDER AND EXISTS ${VK_CANVAS_DIR}/app_shell/CMakeLists.txt
    AND EXISTS ${FONT_ENGINE_DIR}/core/CMakeLists.txt)
-    # app_shell is part of the canvas repo (src-vulkan-canvas-engine/app_shell); both it and the font engine are the SHARED
+    # app_shell is part of the canvas repo (src_VkCanvasLbLaw/app_shell); both it and the font engine are the SHARED
     # checkouts next to the apps (VK_CANVAS_DIR / FONT_ENGINE_DIR, defined at the top of this file).
     set(APP_SHELL_DIR ${VK_CANVAS_DIR}/app_shell)
     add_subdirectory(${VK_CANVAS_DIR}/core vk_canvas_build)
@@ -128,4 +128,4 @@ if(CLIPFORGE_BUILD_GUI AND CF_HAVE_RECORDER AND EXISTS ${VK_CANVAS_DIR}/app_shel
 endif()
 
 # ---------- install: data (profiles, templates) beside the binaries; CLIPFORGE_DATA / CF_DATA_DIR points at it ----------
-install(TARGETS cf_core cf_engine ARCHIVE DESTINATION lib)   # the command line and tools install from test-clipforge
+install(TARGETS cf_core cf_engine ARCHIVE DESTINATION lib)   # the command line and tools install from test_Clipforge

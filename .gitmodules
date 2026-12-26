@@ -1,6 +1,6 @@
-[submodule "third_party/src-vulkan-canvas-engine"]
-	path = third_party/src-vulkan-canvas-engine
-	url = https://github.com/minervarr/src-vulkan-canvas-engine.git
-[submodule "third_party/src-vulkan-font-engine"]
-	path = third_party/src-vulkan-font-engine
-	url = https://github.com/minervarr/src-vulkan-font-engine.git
+[submodule "third_party/src_VkCanvasLbLaw"]
+	path = third_party/src_VkCanvasLbLaw
+	url = https://github.com/minervarr/src_VkCanvasLbLaw.git
+[submodule "third_party/src_VulkanFontEngine"]
+	path = third_party/src_VulkanFontEngine
+	url = https://github.com/minervarr/src_VulkanFontEngine.git
